@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Interactivo: Caminar sin Resbalar</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .header {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 21px; color: #f8fafc; letter-spacing: 0.4px; }
+    .header p { margin: 0; font-size: 13.5px; color: #94a3b8; }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    svg {
+      width: 100%;
+      height: 330px;
+      background: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      display: block;
+    }
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 600px) { .ctrl-grid { grid-template-columns: 1fr; } }
+    .ctrl {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .ctrl label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: #e2e8f0;
+    }
+    input[type="range"] { width: 100%; cursor: pointer; accent-color: #eab308; }
+    .surface-btns {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    @media (max-width: 560px) { .surface-btns { grid-template-columns: repeat(2, 1fr); } }
+    button {
+      padding: 9px 10px;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 12.5px;
+      cursor: pointer;
+      color: #f8fafc;
+      background: #1e293b;
+      transition: background 0.15s;
+    }
+    button.active-surf { background: #2563eb; border-color: #60a5fa; }
+    button.green { background: #059669; border-color: #10b981; }
+    button.gray { background: #475569; }
+    button.red { background: #dc2626; border-color: #f87171; }
+    button.amber { background: #d97706; }
+    .action-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .action-btns button { flex: 1; min-width: 110px; font-size: 13px; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .metric {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    .metric small { display: block; color: #94a3b8; font-size: 11px; }
+    .metric b { font-size: 17px; color: #fbbf24; }
+    .status-banner {
+      text-align: center;
+      padding: 9px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 13.5px;
+      margin-bottom: 10px;
+      background: #059669;
+      color: #fff;
+      letter-spacing: 0.4px;
+    }
+    .status-banner.slip {
+      background: #dc2626;
+    }
+    .card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      font-size: 12.8px;
+      line-height: 1.4;
+    }
+    .card h3 { margin: 0 0 4px; font-size: 13.5px; color: #fbbf24; }
+    .card ul { margin: 4px 0 0 18px; padding: 0; }
+    .card li { margin-bottom: 3px; }
+
+    /* Sección inferior de apuntes y progresiones */
+    .doc-section {
+      margin-top: 16px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .doc-header h2 { margin: 0; font-size: 17.5px; color: #38bdf8; }
+    .doc-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .doc-controls input {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      min-width: 230px;
+    }
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 860px) { .doc-grid { grid-template-columns: 1fr; } }
+    .prog-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .prog-card h3 { margin: 0 0 6px; font-size: 14.5px; color: #fbbf24; }
+    .prog-card ul { margin: 6px 0 0 18px; padding: 0; }
+    .prog-card li { margin-bottom: 4px; }
+    .formula-box {
+      background: #1e293b;
+      border-left: 3px solid #38bdf8;
+      padding: 6px 10px;
+      margin: 6px 0;
+      border-radius: 4px;
+      font-family: "Courier New", monospace;
+      font-size: 12.5px;
+      color: #e0f2fe;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>SIMULADOR INTERACTIVO: CAMINAR SIN RESBALAR</h1>
+      <p>Fuerza de fricción, leyes del movimiento de Newton, momento lineal y conservación de la energía</p>
+    </div>
+
+    <div class="layout">
+      <!-- PANEL IZQUIERDO: ANIMACIÓN VECTORIAL Y CONTROLES -->
+      <div class="panel">
+        <svg id="scene" viewBox="0 0 580 330">
+          <!-- Fondo / Cielo claro y piso -->
+          <rect x="0" y="0" width="580" height="238" fill="#e2e8f0" />
+          <rect id="floorRect" x="0" y="238" width="580" height="92" fill="#94a3b8" />
+          <line x1="0" y1="238" x2="580" y2="238" stroke="#475569" stroke-width="3" />
+
+          <!-- Marcas de distancia en el suelo -->
+          <g id="groundMarks"></g>
+
+          <!-- Grupo del caminante -->
+          <g id="walkerGroup">
+            <!-- Pierna trasera -->
+            <g id="backLeg">
+              <path d="M235 110 L205 170 L182 222" fill="none" stroke="#334155" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Zapato trasero -->
+              <path d="M168 214 L196 226 L191 236 L160 223 Z" fill="#1e293b" />
+              <line x1="160" y1="223" x2="191" y2="236" stroke="#f8fafc" stroke-width="2.5" />
+            </g>
+
+            <!-- Torso y brazo -->
+            <path d="M225 25 L268 25 L262 118 L220 118 Z" fill="#1e293b" />
+            <path d="M248 38 L272 86 L296 96" fill="none" stroke="#334155" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="300" cy="97" r="7" fill="#cbd5e1" />
+
+            <!-- Pierna delantera (apoyada en el suelo) -->
+            <g id="frontLeg">
+              <path d="M245 110 L264 170 L264 224" fill="none" stroke="#475569" stroke-width="23" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Zapato delantero -->
+              <path d="M253 221 L286 221 C295 221 298 228 298 235 L251 235 Z" fill="#1e293b" />
+              <line x1="251" y1="235" x2="298" y2="235" stroke="#f8fafc" stroke-width="3" />
+            </g>
+          </g>
+
+          <!-- Vectores de fuerza en el punto de contacto (x=265, y=238) -->
+          <!-- Vector N (Fuerza Normal hacia arriba - verde) -->
+          <g id="vecN">
+            <line id="lineN" x1="232" y1="238" x2="232" y2="155" stroke="#16a34a" stroke-width="6" />
+            <polygon id="headN" points="232,143 223,159 241,159" fill="#16a34a" />
+            <text id="labelN" x="244" y="165" fill="#15803d" font-size="14" font-weight="bold">N (Fuerza Normal)</text>
+          </g>
+
+          <!-- Vector W (Gravedad / Peso hacia abajo - rojo) -->
+          <g id="vecW">
+            <line id="lineW" x1="232" y1="238" x2="232" y2="305" stroke="#dc2626" stroke-width="6" />
+            <polygon id="headW" points="232,317 223,301 241,301" fill="#dc2626" />
+            <text id="labelW" x="244" y="302" fill="#b91c1c" font-size="14" font-weight="bold">W (Gravedad = m·g)</text>
+          </g>
+
+          <!-- Vector F_empuje (Impulso del pie hacia atrás - naranja) -->
+          <g id="vecPush">
+            <line id="linePush" x1="232" y1="238" x2="155" y2="238" stroke="#d97706" stroke-width="6" />
+            <polygon id="headPush" points="143,238 159,229 159,247" fill="#d97706" />
+            <text id="labelPush" x="148" y="264" fill="#b45309" font-size="13" font-weight="bold" text-anchor="middle">F_empuje (Pie atrás)</text>
+          </g>
+
+          <!-- Vector Fr (Fuerza de Fricción hacia adelante - azul) -->
+          <g id="vecFr">
+            <line id="lineFr" x1="232" y1="246" x2="310" y2="246" stroke="#2563eb" stroke-width="6" />
+            <polygon id="headFr" points="322,246 306,237 306,255" fill="#2563eb" />
+            <text id="labelFr" x="285" y="274" fill="#1d4ed8" font-size="13" font-weight="bold">Fr (Fuerza de Fricción)</text>
+          </g>
+
+          <!-- Alerta visual de resbalón -->
+          <g id="slipAlert" style="display:none;">
+            <rect x="135" y="18" width="310" height="34" rx="8" fill="#dc2626" opacity="0.92" />
+            <text x="290" y="40" fill="#ffffff" font-size="15" font-weight="bold" text-anchor="middle">¡RESBALÓN! F_empuje &gt; Fr_máx</text>
+          </g>
+        </svg>
+
+        <!-- Botones de selección de superficie -->
+        <div class="surface-btns">
+          <button id="surfDry" class="active-surf" data-mu="0.60" data-color="#94a3b8" data-name="Piso Seco">Piso Seco (μ = 0.60)</button>
+          <button id="surfWet" data-mu="0.12" data-color="#38bdf8" data-name="Piso Mojado">Piso Mojado (μ = 0.12)</button>
+          <button id="surfIce" data-mu="0.04" data-color="#bae6fd" data-name="Hielo">Hielo (μ = 0.04)</button>
+          <button id="surfAsphalt" data-mu="0.85" data-color="#475569" data-name="Asfalto">Asfalto (μ = 0.85)</button>
+        </div>
+
+        <!-- Deslizadores de fuerza de impulso y masa -->
+        <div class="ctrl-grid">
+          <div class="ctrl">
+            <label for="pushInput">
+              <span>Fuerza de impulso (F_empuje)</span>
+              <span id="pushLabel">90 N</span>
+            </label>
+            <input type="range" id="pushInput" min="10" max="450" value="90" />
+          </div>
+
+          <div class="ctrl">
+            <label for="massInput">
+              <span>Masa corporal (m)</span>
+              <span id="massLabel">60 kg</span>
+            </label>
+            <input type="range" id="massInput" min="35" max="110" value="60" />
+          </div>
+        </div>
+
+        <!-- Botones de simulación -->
+        <div class="action-btns">
+          <button id="walkBtn" class="green">&#9654; Caminar / Iniciar</button>
+          <button id="pauseBtn" class="gray">&#10074;&#10074; Pausar</button>
+          <button id="resetBtn" class="red">&#8635; Reiniciar</button>
+        </div>
+      </div>
+
+      <!-- PANEL DERECHO: MÉTRICAS Y ANÁLISIS FÍSICO -->
+      <div class="panel">
+        <div class="metrics">
+          <div class="metric">
+            <small>Fricción Máx. (μ·N)</small>
+            <b id="maxFrOut">352.8 N</b>
+          </div>
+          <div class="metric">
+            <small>Impulso / Fricción</small>
+            <b id="curFrOut">90.0 N</b>
+          </div>
+          <div class="metric">
+            <small>Distancia / Vel.</small>
+            <b id="distOut">0.0 m (0.0 m/s)</b>
+          </div>
+        </div>
+
+        <div id="statusBanner" class="status-banner">ESTABLE - SIN RESBALAR (Agarre seguro)</div>
+
+        <div class="card">
+          <h3>1. Objetos que actúan</h3>
+          <ul>
+            <li><b>Persona:</b> Usa sus músculos (energía química &rarr; mecánica) para mover piernas y pies.</li>
+            <li><b>Suela del zapato:</b> Hace contacto directo con el suelo y aporta agarre.</li>
+            <li><b>Suelo:</b> Proporciona apoyo (Normal) y resistencia al deslizamiento (Fricción).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>2. Acción de Fuerzas</h3>
+          <div id="forcesDetail">El pie empuja el suelo hacia atrás (90 N) y la fricción estática (90 N) impide el deslizamiento e impulsa el cuerpo hacia adelante.</div>
+        </div>
+
+        <div class="card">
+          <h3>3. Leyes de Newton aplicadas</h3>
+          <ul>
+            <li><b>1.ª Ley (Inercia):</b> Si resbalas sobre hielo, tu cuerpo tiende a seguir en movimiento y pierdes el equilibrio.</li>
+            <li><b>2.ª Ley (F = m·a):</b> <span id="newton2Out">Aceleración = 1.50 m/s². A mayor masa, mayor fuerza requerida.</span></li>
+            <li><b>3.ª Ley (Acción y reacción):</b> Empujas el suelo hacia atrás con el pie y el suelo te empuja hacia adelante con igual fuerza.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>4. Momento lineal y Energía</h3>
+          <div id="momentumOut">Momento lineal: p = m·v = 0.0 kg·m/s | Calor por fricción: Q_fr = 0 J</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN INFERIOR: APUNTES Y PROGRESIONES RECOPILADAS DE TUS FOTOS -->
+    <section class="doc-section">
+      <div class="doc-header">
+        <h2>Apuntes y Progresiones Recopiladas: Caminar sin Resbalar</h2>
+        <div class="doc-controls">
+          <input type="text" id="filterInput" placeholder="Filtrar concepto o progresión (ej. Newton, μ, calor, inercia)..." />
+          <button id="toggleDocBtn" class="amber" style="min-width:130px;">Ocultar apuntes</button>
+        </div>
+      </div>
+
+      <div class="doc-grid" id="docGrid">
+        <div class="prog-card" data-keywords="ficha general caminar sin resbalar friccion suela zapato suelo deslizamiento impulso">
+          <h3>0. Concepto general y funcionamiento básico</h3>
+          <p style="margin:0 0 6px;"><b>Caminar sin resbalar:</b> La fuerza de fricción entre la suela del zapato y el suelo impide el deslizamiento y permite el impulso hacia adelante.</p>
+          <ul>
+            <li><b>¿Cómo funciona?</b> Al caminar nuestros pies hacen contacto con el suelo, el pie empuja el suelo hacia atrás, la fricción evita que resbale y nos impulsa hacia adelante. Las suelas de los zapatos aumentan el agarre.</li>
+            <li><b>Comparación:</b> En piso seco existe suficiente fricción para no resbalar; en piso mojado la fricción disminuye y podemos deslizarnos.</li>
+          </ul>
+        </div>
+
+        <div class="prog-card" data-keywords="progresion 1 energia quimica mecanica musculos pierna pie movimiento alternado">
+          <h3>1. Progresión 1: Relación entre energía, fuerza y movimiento</h3>
+          <p style="margin:0 0 6px;"><b>Enunciado:</b> La relación entre energía y fuerza se presenta cuando una persona camina, ya que sus pies interactúan con el suelo mediante fuerzas que permiten avanzar sin resbalar.</p>
+          <ul>
+            <li><b>Transformación de energía:</b> La energía química almacenada en el cuerpo (músculos) se transforma en energía mecánica (movimiento de las moléculas y músculos) para mover las piernas y avanzar.</li>
+            <li><b>Secuencia del movimiento:</b> Las piernas se mueven alternadamente, los pies se levantan y vuelven a tocar el suelo, empujan el suelo hacia atrás y el cuerpo avanza hacia adelante.</li>
+          </ul>
+        </div>
+
+        <div class="prog-card" data-keywords="progresion 2 leyes newton primera segunda tercera inercia dinamica accion reaccion normal gravedad friccion">
+          <h3>2. Progresión 2: Suma de fuerzas y Leyes de Newton</h3>
+          <p style="margin:0 0 6px;"><b>Enunciado:</b> El movimiento de un objeto está determinado por la suma de las fuerzas que actúan sobre él; si la fuerza total no es cero, su estado de movimiento cambiará. A mayor masa, mayor fuerza requerida.</p>
+          <ul>
+            <li><b>1.ª Ley (Inercia):</b> Permaneces parado hasta que empujas el suelo; si vas caminando y te resbalas, tu cuerpo tiende a seguir hacia adelante y te caes.</li>
+            <li><b>2.ª Ley (Dinámica, F = m·a):</b> La fricción te impulsa hacia adelante; entre más pesas, más fuerza necesitas para acelerar igual.</li>
+            <li><b>3.ª Ley (Acción y reacción):</b> Empujas el suelo hacia atrás con tu pie y el suelo te empuja hacia adelante con la misma fuerza en sentido opuesto.</li>
+          </ul>
+        </div>
+
+        <div class="prog-card" data-keywords="progresion 5 momento lineal conservacion impulso coeficiente friccion estatica">
+          <h3>3. Progresión 5: Momento lineal, impulso y fricción estática</h3>
+          <p style="margin:0 0 6px;"><b>Ley de conservación del momento lineal:</b> Cuando dos cuerpos interactúan, la cantidad de movimiento total del sistema se mantiene constante cuando no actúan fuerzas externas netas.</p>
+          <ul>
+            <li><b>Fuerza de fricción estática:</b> Fuerza entre el zapato y el suelo cuando no existe resbalamiento.</li>
+            <li><b>Datos medibles:</b> Masa (kg), distancia (m), velocidad (m/s), tiempo (s), fuerza de fricción (N) y momento lineal (kg·m/s).</li>
+          </ul>
+          <div class="formula-box">v = d / t &nbsp;|&nbsp; p = m · v &nbsp;|&nbsp; Ff ≤ μs · N &nbsp;|&nbsp; F · Δt = Δp</div>
+        </div>
+
+        <div class="prog-card" data-keywords="progresion 7 gravedad peso masa gravitacion universal normal 9.8">
+          <h3>4. Progresión 7: Gravedad, peso y fuerza normal</h3>
+          <p style="margin:0 0 6px;"><b>Interacción con la Tierra:</b> La Tierra te atrae hacia ella con fuerza de gravedad; eso crea tu peso y hace que aprietes el suelo. Gracias a ese peso existe la fricción que permite avanzar sin resbalar.</p>
+          <ul>
+            <li><b>Conceptos:</b> Gravedad (<i>g</i> = 9.8 m/s²), masa (cantidad de materia, constante), peso (<i>P = m·g</i>) y fuerza normal (<i>N = m·g</i>, fuerza con la que el suelo te sostiene hacia arriba).</li>
+          </ul>
+          <div class="formula-box">P = m · g &nbsp;|&nbsp; N = m · g &nbsp;|&nbsp; F = G · (m₁ · m₂) / r²</div>
+        </div>
+
+        <div class="prog-card" data-keywords="progresion 8 conservacion energia cinetica potencial trabajo calor friccion">
+          <h3>5. Progresión 8: Conservación de la energía y calor por fricción</h3>
+          <p style="margin:0 0 6px;"><b>Enunciado:</b> La energía no se crea ni se destruye, solo se transforma. La energía química de los músculos se transforma en energía del movimiento para avanzar y una parte se transfiere al suelo y al zapato como calor por fricción.</p>
+          <ul>
+            <li><b>Conceptos:</b> Energía química (en músculos), energía cinética (al caminar), fricción y calor (energía disipada entre el zapato y el suelo).</li>
+          </ul>
+          <div class="formula-box">Ec = ½ · m · v² &nbsp;|&nbsp; Ep = m · g · h &nbsp;|&nbsp; W = F · d &nbsp;|&nbsp; F = μ · N</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var SVG_NS = "http://www.w3.org/2000/svg";
+
+      // Filtro y mostrar/ocultar apuntes
+      var filterInput = document.getElementById("filterInput");
+      var toggleDocBtn = document.getElementById("toggleDocBtn");
+      var docGrid = document.getElementById("docGrid");
+      var progCards = docGrid.querySelectorAll(".prog-card");
+
+      filterInput.oninput = function () {
+        var q = filterInput.value.toLowerCase().trim();
+        for (var i = 0; i < progCards.length; i++) {
+          var card = progCards[i];
+          var txt = (card.textContent + " " + (card.getAttribute("data-keywords") || "")).toLowerCase();
+          card.style.display = (!q || txt.indexOf(q) !== -1) ? "block" : "none";
+        }
+      };
+
+      var docVisible = true;
+      toggleDocBtn.onclick = function () {
+        docVisible = !docVisible;
+        docGrid.style.display = docVisible ? "grid" : "none";
+        toggleDocBtn.textContent = docVisible ? "Ocultar apuntes" : "Mostrar apuntes";
+      };
+
+      // Referencias del simulador
+      var floorRect = document.getElementById("floorRect");
+      var groundMarks = document.getElementById("groundMarks");
+      var walkerGroup = document.getElementById("walkerGroup");
+      var backLeg = document.getElementById("backLeg");
+      var frontLeg = document.getElementById("frontLeg");
+      var slipAlert = document.getElementById("slipAlert");
+
+      var lineN = document.getElementById("lineN");
+      var headN = document.getElementById("headN");
+      var labelN = document.getElementById("labelN");
+
+      var lineW = document.getElementById("lineW");
+      var headW = document.getElementById("headW");
+      var labelW = document.getElementById("labelW");
+
+      var linePush = document.getElementById("linePush");
+      var headPush = document.getElementById("headPush");
+      var labelPush = document.getElementById("labelPush");
+
+      var lineFr = document.getElementById("lineFr");
+      var headFr = document.getElementById("headFr");
+      var labelFr = document.getElementById("labelFr");
+
+      var pushInput = document.getElementById("pushInput");
+      var massInput = document.getElementById("massInput");
+      var pushLabel = document.getElementById("pushLabel");
+      var massLabel = document.getElementById("massLabel");
+
+      var walkBtn = document.getElementById("walkBtn");
+      var pauseBtn = document.getElementById("pauseBtn");
+      var resetBtn = document.getElementById("resetBtn");
+
+      var maxFrOut = document.getElementById("maxFrOut");
+      var curFrOut = document.getElementById("curFrOut");
+      var distOut = document.getElementById("distOut");
+      var statusBanner = document.getElementById("statusBanner");
+      var forcesDetail = document.getElementById("forcesDetail");
+      var newton2Out = document.getElementById("newton2Out");
+      var momentumOut = document.getElementById("momentumOut");
+
+      var surfButtons = [
+        document.getElementById("surfDry"),
+        document.getElementById("surfWet"),
+        document.getElementById("surfIce"),
+        document.getElementById("surfAsphalt")
+      ];
+
+      var mu = 0.60;
+      var surfaceName = "Piso Seco";
+      var g = 9.8;
+      var walking = true;
+      var distance = 0.0;
+      var velocity = 0.0;
+      var stepPhase = 0.0;
+      var heatLost = 0.0;
+      var slipAngle = 0.0;
+
+      // Crear marcas en el suelo
+      var marks = [];
+      for (var i = 0; i < 12; i++) {
+        var mx = i * 55;
+        var rect = document.createElementNS(SVG_NS, "rect");
+        rect.setAttribute("x", mx);
+        rect.setAttribute("y", "252");
+        rect.setAttribute("width", "24");
+        rect.setAttribute("height", "5");
+        rect.setAttribute("rx", "2");
+        rect.setAttribute("fill", "#64748b");
+        groundMarks.appendChild(rect);
+        marks.push({ el: rect, x: mx });
+      }
+
+      function selectSurface(btn) {
+        mu = parseFloat(btn.getAttribute("data-mu"));
+        surfaceName = btn.getAttribute("data-name");
+        floorRect.setAttribute("fill", btn.getAttribute("data-color"));
+        for (var i = 0; i < surfButtons.length; i++) {
+          surfButtons[i].className = (surfButtons[i] === btn) ? "active-surf" : "";
+        }
+        updatePhysics(0);
+      }
+
+      for (var s = 0; s < surfButtons.length; s++) {
+        (function (btn) {
+          btn.onclick = function () { selectSurface(btn); };
+        })(surfButtons[s]);
+      }
+
+      pushInput.oninput = function () {
+        pushLabel.textContent = pushInput.value + " N";
+        updatePhysics(0);
+      };
+
+      massInput.oninput = function () {
+        massLabel.textContent = massInput.value + " kg";
+        updatePhysics(0);
+      };
+
+      walkBtn.onclick = function () {
+        walking = true;
+        walkBtn.className = "green";
+        pauseBtn.className = "gray";
+      };
+
+      pauseBtn.onclick = function () {
+        walking = false;
+        pauseBtn.className = "amber";
+        walkBtn.className = "gray";
+      };
+
+      resetBtn.onclick = function () {
+        distance = 0.0;
+        velocity = 0.0;
+        stepPhase = 0.0;
+        heatLost = 0.0;
+        slipAngle = 0.0;
+        walking = true;
+        walkBtn.className = "green";
+        pauseBtn.className = "gray";
+        updatePhysics(0);
+      };
+
+      function updatePhysics(dt) {
+        var m = parseFloat(massInput.value);
+        var fPush = parseFloat(pushInput.value);
+        var weight = m * g;
+        var normal = weight;
+        var frMax = mu * normal;
+        var isSlipping = fPush > frMax;
+
+        var fFrictionActual = isSlipping ? frMax : fPush;
+        var accel = isSlipping ? 0.0 : (fFrictionActual / m);
+
+        if (walking && dt > 0) {
+          if (!isSlipping) {
+            slipAngle = 0;
+            // Velocidad de caminata proporcional al impulso aplicado sin exceder agarre
+            var targetVel = Math.min(3.2, 0.55 + (fPush / 160) * 1.4);
+            velocity += (targetVel - velocity) * Math.min(1, dt * 4);
+            distance += velocity * dt;
+            stepPhase += velocity * dt * 4.5;
+            heatLost += (fFrictionActual * 0.08) * velocity * dt;
+
+            // Desplazar marcas del piso hacia atrás para simular avance
+            for (var i = 0; i < marks.length; i++) {
+              marks[i].x -= velocity * dt * 75;
+              if (marks[i].x < -30) marks[i].x += 12 * 55;
+              marks[i].el.setAttribute("x", marks[i].x);
+            }
+          } else {
+            // Resbalón: el pie se desliza hacia atrás y el cuerpo pierde equilibrio
+            velocity = Math.max(0, velocity - 2.5 * dt);
+            slipAngle = Math.min(28, slipAngle + 75 * dt);
+            stepPhase += 9 * dt;
+            heatLost += (frMax * 0.45) * dt;
+          }
+        }
+
+        // Actualizar métricas
+        maxFrOut.textContent = frMax.toFixed(1) + " N";
+        curFrOut.textContent = fFrictionActual.toFixed(1) + " N";
+        distOut.textContent = distance.toFixed(1) + " m (" + velocity.toFixed(2) + " m/s)";
+
+        var momentum = m * velocity;
+        momentumOut.textContent = "Momento lineal: p = m·v = " + momentum.toFixed(1) + " kg·m/s | Calor por fricción: Q_fr = " + Math.round(heatLost) + " J";
+        newton2Out.textContent = isSlipping
+          ? "Al resbalar sobre " + surfaceName + ", la fricción (" + frMax.toFixed(1) + " N) no basta para sostener el impulso de " + fPush.toFixed(0) + " N."
+          : "a = Fr / m = " + fFrictionActual.toFixed(1) + " / " + m.toFixed(0) + " = " + accel.toFixed(2) + " m/s². A mayor masa, más fuerza se requiere.";
+
+        if (isSlipping) {
+          statusBanner.textContent = "¡RESBALÓN EN " + surfaceName.toUpperCase() + "! (F_empuje supera Fr_máx)";
+          statusBanner.className = "status-banner slip";
+          slipAlert.style.display = "inline";
+          forcesDetail.textContent = "Sobre " + surfaceName + " (μ = " + mu.toFixed(2) + "), el impulso del pie (" + fPush.toFixed(0) + " N) supera la fricción máxima (" + frMax.toFixed(1) + " N): el zapato se desliza hacia atrás.";
+        } else {
+          statusBanner.textContent = "ESTABLE - SIN RESBALAR en " + surfaceName + " (Agarre seguro)";
+          statusBanner.className = "status-banner";
+          slipAlert.style.display = "none";
+          forcesDetail.textContent = "El pie empuja hacia atrás con " + fPush.toFixed(0) + " N y la fricción estática responde con " + fFrictionActual.toFixed(0) + " N hacia adelante (margen libre: " + (frMax - fPush).toFixed(1) + " N).";
+        }
+
+        // Escalar vectores SVG
+        var lenVert = Math.min(82, Math.max(36, (weight / 1100) * 82));
+        var nTop = 238 - lenVert;
+        lineN.setAttribute("y2", nTop);
+        headN.setAttribute("points", "232," + (nTop - 12) + " 223," + (nTop + 4) + " 241," + (nTop + 4));
+        labelN.setAttribute("y", nTop + 10);
+
+        var wBot = 238 + lenVert;
+        lineW.setAttribute("y2", wBot);
+        headW.setAttribute("points", "232," + (wBot + 12) + " 223," + (wBot - 4) + " 241," + (wBot - 4));
+        labelW.setAttribute("y", wBot - 4);
+
+        var lenPush = Math.min(145, Math.max(24, (fPush / 450) * 145));
+        var pushX = 232 - lenPush;
+        linePush.setAttribute("x2", pushX);
+        headPush.setAttribute("points", (pushX - 12) + ",238 " + (pushX + 4) + ",229 " + (pushX + 4) + ",247");
+        labelPush.setAttribute("x", Math.max(85, pushX));
+
+        var lenFr = Math.min(145, Math.max(14, (fFrictionActual / 450) * 145));
+        var frX = 232 + lenFr;
+        lineFr.setAttribute("x2", frX);
+        headFr.setAttribute("points", (frX + 12) + ",246 " + (frX - 4) + ",237 " + (frX - 4) + ",255");
+        labelFr.setAttribute("x", Math.min(395, frX - 15));
+
+        // Animar piernas y postura del caminante
+        var swing = Math.sin(stepPhase) * (isSlipping ? 22 : 14);
+        var bobY = Math.abs(Math.cos(stepPhase)) * -4;
+        walkerGroup.setAttribute("transform", "translate(0," + bobY + ") rotate(" + (-slipAngle) + " 245 235)");
+        backLeg.setAttribute("transform", "rotate(" + swing + " 235 110)");
+        frontLeg.setAttribute("transform", "rotate(" + (-swing * 0.85) + " 245 110)");
+      }
+
+      updatePhysics(0);
+      setInterval(function () {
+        updatePhysics(0.05);
+      }, 50);
+    })();
+  </script>
+</body>
+</html>
